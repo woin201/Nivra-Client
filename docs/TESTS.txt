@@ -1,0 +1,60 @@
+=== RUN   TestGallery
+--- PASS: TestGallery (0.44s)
+=== RUN   TestExpandedFormats
+=== RUN   TestExpandedFormats/hy2
+=== RUN   TestExpandedFormats/tuic
+=== RUN   TestExpandedFormats/vlessGRPC
+=== RUN   TestExpandedFormats/vlessXHTTP
+=== RUN   TestExpandedFormats/jsonList
+=== RUN   TestExpandedFormats/ss
+=== RUN   TestExpandedFormats/legacySS
+=== RUN   TestExpandedFormats/vmess
+=== RUN   TestExpandedFormats/yamlBOM
+=== RUN   TestExpandedFormats/vlessReality
+=== RUN   TestExpandedFormats/yamlBase64
+--- PASS: TestExpandedFormats (0.13s)
+    --- PASS: TestExpandedFormats/hy2 (0.02s)
+    --- PASS: TestExpandedFormats/tuic (0.02s)
+    --- PASS: TestExpandedFormats/vlessGRPC (0.01s)
+    --- PASS: TestExpandedFormats/vlessXHTTP (0.02s)
+    --- PASS: TestExpandedFormats/jsonList (0.01s)
+    --- PASS: TestExpandedFormats/ss (0.01s)
+    --- PASS: TestExpandedFormats/legacySS (0.01s)
+    --- PASS: TestExpandedFormats/vmess (0.01s)
+    --- PASS: TestExpandedFormats/yamlBOM (0.01s)
+    --- PASS: TestExpandedFormats/vlessReality (0.01s)
+    --- PASS: TestExpandedFormats/yamlBase64 (0.01s)
+=== RUN   TestLocalSubscription
+--- PASS: TestLocalSubscription (0.00s)
+=== RUN   TestLocalTransfer
+=== RUN   TestLocalTransfer/vless
+=== RUN   TestLocalTransfer/ss
+--- PASS: TestLocalTransfer (0.73s)
+    --- PASS: TestLocalTransfer/vless (0.36s)
+    --- PASS: TestLocalTransfer/ss (0.36s)
+=== RUN   TestRejectedProfile
+--- PASS: TestRejectedProfile (0.01s)
+=== RUN   TestMotion
+--- PASS: TestMotion (0.05s)
+=== RUN   TestChartClipping
+--- PASS: TestChartClipping (0.01s)
+=== RUN   TestProfiles
+--- PASS: TestProfiles (0.10s)
+=== RUN   TestInvalid
+--- PASS: TestInvalid (0.00s)
+=== RUN   TestRoundtrip
+--- PASS: TestRoundtrip (0.00s)
+=== RUN   TestModes
+--- PASS: TestModes (0.07s)
+=== RUN   TestUI
+--- PASS: TestUI (0.15s)
+=== RUN   TestThemes
+--- PASS: TestThemes (0.87s)
+=== RUN   TestUpgrade
+--- PASS: TestUpgrade (0.00s)
+=== RUN   TestReleaseVersions
+--- PASS: TestReleaseVersions (0.00s)
+=== RUN   TestUpdateDownload
+--- PASS: TestUpdateDownload (0.00s)
+PASS
+ok  	nivra	2.554s

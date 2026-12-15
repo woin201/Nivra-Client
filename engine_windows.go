@@ -170,6 +170,7 @@ func finishCheck() {
 	busy = false
 	busyLabel = ""
 	if r.err != nil {
+		showMain()
 		notice = r.err.Error()
 		record(notice)
 		return
@@ -179,6 +180,7 @@ func finishCheck() {
 	if r.connect {
 		notice = ""
 		if e := start(current().Nodes[current().Pick]); e != nil {
+			showMain()
 			notice = e.Error()
 			record(notice)
 		}

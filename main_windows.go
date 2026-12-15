@@ -197,6 +197,9 @@ func action(id int) {
 			offset = p.Pick / 6 * 6
 		}
 		return
+	case id == 35:
+		beginPing(p)
+		return
 	case id == 2:
 		offset = max(0, offset-6)
 		return
@@ -367,6 +370,21 @@ func ambientTimer(h w.HWND) {
 func refresh(h w.HWND) { w.InvalidateRect(h, nil, false) }
 func wnd(h w.HWND, msg uint32, a, b uintptr) uintptr {
 	switch msg {
+	case taskbar:
+		installTray()
+	case w.WM_CLOSE:
+		if inTray {
+			w.ShowWindow(h, w.SW_HIDE)
+		} else {
+			w.DestroyWindow(h)
+		}
+	case w.WM_APP + 4:
+		switch uint32(b) {
+		case w.WM_LBUTTONUP:
+			showMain()
+		case w.WM_RBUTTONUP:
+			trayMenu()
+		}
 	case w.WM_PAINT:
 		var ps w.PAINTSTRUCT
 		out := w.BeginPaint(h, &ps)
@@ -414,6 +432,13 @@ func wnd(h w.HWND, msg uint32, a, b uintptr) uintptr {
 		refresh(h)
 		return w.DefWindowProc(h, msg, a, b)
 	case w.WM_TIMER:
+		if a == 5 {
+			readPing()
+			if w.IsWindowVisible(h) {
+				refresh(h)
+			}
+			return 0
+		}
 		if a == 4 {
 			if state.UpdateMode != 2 {
 				requestUpdate(false)
@@ -458,7 +483,7 @@ func wnd(h w.HWND, msg uint32, a, b uintptr) uintptr {
 			fast = false
 			return 0
 		}
-		if !w.IsIconic(h) {
+		if !w.IsIconic(h) && w.IsWindowVisible(h) {
 			refresh(h)
 		}
 	case w.WM_APP + 3:
@@ -557,6 +582,9 @@ func wnd(h w.HWND, msg uint32, a, b uintptr) uintptr {
 		}
 		refresh(h)
 	case w.WM_DESTROY:
+		if inTray {
+			w.Shell_NotifyIcon(w.NIM_DELETE, &icon)
+		}
 		stop()
 		w.PostQuitMessage(0)
 	default:
@@ -567,6 +595,7 @@ func wnd(h w.HWND, msg uint32, a, b uintptr) uintptr {
 func fail(s string) { w.MessageBox(0, str(s), str("Nivra"), w.MB_ICONERROR); os.Exit(1) }
 func main() {
 	runtime.LockOSThread()
+	waitForRestart()
 	bgr = true
 	runtime.GOMAXPROCS(2)
 	debug.SetMemoryLimit(12 << 20)
@@ -575,7 +604,12 @@ func main() {
 	if e != nil {
 		fail("Nivra уже запущена или недоступна.")
 	}
-	defer windows.CloseHandle(m)
+	defer func() {
+		windows.CloseHandle(m)
+		if restarting {
+			restartApp()
+		}
+	}()
 	if guard() != nil {
 		fail("Не удалось создать группу процессов Windows. Запустите Nivra из Проводника.")
 	}
@@ -608,6 +642,7 @@ func main() {
 	bind(7)
 	tick()
 	w.SetTimer(hwnd, 1, 1000, 0)
+	installTray()
 	w.ShowWindow(hwnd, w.SW_SHOW)
 	w.SetTimer(hwnd, 4, 21600000, 0)
 	if state.UpdateMode != 2 {

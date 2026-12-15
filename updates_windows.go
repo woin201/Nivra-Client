@@ -3,7 +3,7 @@ package main
 import (
 	"fmt"
 	w "github.com/lxn/win"
-	"path/filepath"
+	"os/exec"
 )
 
 var updateResults = make(chan updateState, 1)
@@ -80,7 +80,18 @@ func updateAction(id int) {
 		if updates.path == "" {
 			requestUpdate(true)
 		} else {
-			w.ShellExecute(hwnd, str("open"), str(filepath.Dir(updates.path)), nil, nil, w.SW_SHOW)
+			if !sameFile(updates.path, updates.available.File) {
+				updates.path = ""
+				updates.message = "Файл изменён. Скачайте его снова."
+				return
+			}
+			if w.MessageBox(hwnd, str("Отключить VPN, закрыть Nivra и запустить установщик?"), str("Обновление"), w.MB_YESNO|w.MB_ICONQUESTION) == w.IDYES {
+				if exec.Command(updates.path).Start() == nil {
+					w.DestroyWindow(hwnd)
+				} else {
+					updates.message = "Ошибка запуска установщика"
+				}
+			}
 		}
 	case 34:
 		page = 4

@@ -56,7 +56,7 @@ type upgrade struct {
 	File fileAsset
 }
 
-var noPackage = errors.New("У релиза нет проверяемого файла Nivra.exe.")
+var noPackage = errors.New("У релиза нет проверяемого файла Nivra-Setup.exe.")
 
 func selectUpgrade(r githubRelease) (upgrade, error) {
 	if r.Draft || r.Prerelease {
@@ -68,7 +68,7 @@ func selectUpgrade(r githubRelease) (upgrade, error) {
 	if !newer(r.Tag, version) {
 		return upgrade{}, nil
 	}
-	name := "Nivra.exe"
+	name := "Nivra-Setup.exe"
 	for _, f := range r.Assets {
 		if f.Name != name || f.URL != releasesURL+"/download/"+r.Tag+"/"+name || f.Size <= 0 || f.Size > maxPackage {
 			continue
@@ -184,8 +184,9 @@ func saveRelease(client *http.Client, root string, u upgrade) (string, error) {
 		return "", errors.New("Повреждённый файл обновления.")
 	}
 	_, is64 := binary.OptionalHeader.(*pe.OptionalHeader64)
+	_, is32 := binary.OptionalHeader.(*pe.OptionalHeader32)
 	binary.Close()
-	if !is64 || binary.Machine != pe.IMAGE_FILE_MACHINE_AMD64 || binary.Characteristics&pe.IMAGE_FILE_DLL != 0 {
+	if !(is64 && binary.Machine == pe.IMAGE_FILE_MACHINE_AMD64 || is32 && binary.Machine == pe.IMAGE_FILE_MACHINE_I386) || binary.Characteristics&pe.IMAGE_FILE_EXECUTABLE_IMAGE == 0 || binary.Characteristics&pe.IMAGE_FILE_DLL != 0 {
 		return "", noPackage
 	}
 	if os.Rename(path, target) != nil {
@@ -201,7 +202,7 @@ type updateState struct {
 }
 
 var updates updateState
-var updateModes = []string{"Уведомлять", "Загружать EXE", "Выкл."}
+var updateModes = []string{"Уведомлять", "Автозагрузка", "Выкл."}
 
 func renderUpdates(st *State) {
 	box(246, 151, 660, 150, 23, 29)
@@ -220,13 +221,13 @@ func renderUpdates(st *State) {
 	label(msg, 266, 271, -15, accent, 615, 0)
 	label("Когда выходит новая версия", 247, 344, -17, bright, 650, 0)
 	segment(246, 365, 660, 49, 47, 16, st.UpdateMode, updateModes)
-	label("Nivra.exe скачивается с GitHub и проверяется по SHA-256.", 247, 456, 15, 211, 655, 0)
-	label("Закройте Nivra и замените старый EXE скачанным файлом.", 247, 484, 15, dim, 655, 0)
+	label("Nivra-Setup.exe скачивается с GitHub и проверяется по SHA-256.", 247, 456, 15, 211, 655, 0)
+	label("Выйдите через трей и запустите скачанный установщик.", 247, 484, 15, dim, 655, 0)
 	button("Релизы на GitHub", 246, 530, 215, 48, 19, false)
 	if !updates.pending && updates.available.Tag != "" {
 		s := "Скачать " + updates.available.Tag
 		if updates.path != "" {
-			s = "Открыть папку"
+			s = "Установить"
 		}
 		button(s, 674, 530, 232, 48, 33, true)
 	}

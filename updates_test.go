@@ -44,9 +44,9 @@ func TestUpdateDownload(t *testing.T) {
 	b.WriteString("PE\x00\x00")
 	binary.Write(&b, binary.LittleEndian, pe.FileHeader{Machine: pe.IMAGE_FILE_MACHINE_AMD64, SizeOfOptionalHeader: 240, Characteristics: pe.IMAGE_FILE_EXECUTABLE_IMAGE})
 	binary.Write(&b, binary.LittleEndian, pe.OptionalHeader64{Magic: 0x20b, NumberOfRvaAndSizes: 16})
-	f := fileAsset{Name: "Nivra.exe", Size: int64(b.Len()), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(b.Bytes()))}
-	f.URL = releasesURL + "/download/v1.1/" + f.Name
-	r := githubRelease{Tag: "v1.1", Assets: []fileAsset{f}}
+	f := fileAsset{Name: "Nivra-Setup.exe", Size: int64(b.Len()), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(b.Bytes()))}
+	f.URL = releasesURL + "/download/v1.2/" + f.Name
+	r := githubRelease{Tag: "v1.2", Assets: []fileAsset{f}}
 	bad := false
 	c := &http.Client{Transport: mockGitHub(func(req *http.Request) (*http.Response, error) {
 		var data []byte
@@ -64,7 +64,7 @@ func TestUpdateDownload(t *testing.T) {
 		return &http.Response{StatusCode: 200, Body: io.NopCloser(bytes.NewReader(data)), Header: make(http.Header)}, nil
 	})}
 	u, e := checkLatest(c)
-	if e != nil || u.Tag != "v1.1" {
+	if e != nil || u.Tag != "v1.2" {
 		t.Fatal(e)
 	}
 	folder := t.TempDir()

@@ -57,7 +57,7 @@ func TestExpandedFormats(t *testing.T) {
 }
 func TestLocalSubscription(t *testing.T) {
 	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
-		if !strings.Contains(r.UserAgent(), "1.0") {
+		if !strings.Contains(r.UserAgent(), version) {
 			t.Error("wrong version")
 		}
 		fmt.Fprint(w, b64("trojan://demo@example.org:443#A\r\nunsupported://demo\r\nvless://"+demoID+"@example.org:443#B"))

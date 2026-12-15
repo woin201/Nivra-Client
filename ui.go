@@ -352,7 +352,10 @@ func list(p *Profile, st *State) {
 	} else if page == 1 || p == nil {
 		button("Из файла", 568, 24, 118, 42, 31, false)
 		button("+   Из буфера обмена", 696, 24, 210, 42, 4, true)
-		label("Подписки и конфигурации", 246, 105, 15, dim, 300, 0)
+		label("Подписки и конфигурации", 246, 105, 15, dim, 220, 0)
+		if p != nil {
+			button(pingButton(), 468, 80, 156, 36, 35, false)
+		}
 		if p != nil {
 			if p.Source != "" {
 				button("Обновить", 636, 80, 130, 36, 5, false)
@@ -361,9 +364,13 @@ func list(p *Profile, st *State) {
 		}
 	} else {
 		count = len(p.Nodes)
-		button("Проверить", 596, 24, 139, 42, 32, true)
+		button(pingButton(), 418, 24, 166, 42, 35, false)
+		if p.Source != "" {
+			button("Обновить", 770, 80, 136, 36, 5, false)
+		}
+		button("Конфиг", 596, 24, 139, 42, 32, true)
 		button("Все профили", 747, 24, 159, 42, 11, false)
-		label(fmt.Sprintf("%s     /     Серверов: %d", p.Title, count), 246, 105, 15, dim, 644, 0)
+		label(fmt.Sprintf("%s     /     Серверов: %d", p.Title, count), 246, 105, 15, dim, 510, 0)
 	}
 	if count == 0 {
 		if page != 3 {
@@ -406,8 +413,13 @@ func list(p *Profile, st *State) {
 		}
 		surface(246, y, 660, 64, 17, c, 100+i)
 		glyph(page, 278, y+32, 207)
-		label(name, 307, y+27, -16, bright, 535, 0)
-		label(detail, 307, y+49, 13, dim, 526, 0)
+		width := 535
+		if page == 2 {
+			width = 418
+			label(pingLabel(p.Nodes[i]), 797, y+38, 14, accent, 108, .5)
+		}
+		label(name, 307, y+27, -16, bright, width, 0)
+		label(detail, 307, y+49, 13, dim, width, 0)
 		ring(871, y+32, 9, 175, 1.5)
 		if sel {
 			dot(871, y+32, 5, accent)

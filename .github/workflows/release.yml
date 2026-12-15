@@ -51,7 +51,7 @@ jobs:
         with:
           name: windows
       - name: Test extraction, repair and launch of embedded core
-        run: .\test.exe -test.v -test.run '^TestEmbeddedCore$'
+        run: .\test.exe '-test.v' '-test.run' '^TestEmbeddedCore$'
       - name: Check client window
         run: |
           $p = Start-Process .\Nivra.exe -PassThru

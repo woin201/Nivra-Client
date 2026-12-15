@@ -1,0 +1,33 @@
+name: Add Nivra.exe to v1.0
+on:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/publish-exe.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'woin201/Nivra-Client'
+    runs-on: ubuntu-24.04
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Extract and verify the original client
+        run: |
+          gh release download v1.0 -p Nivra-1.0-Windows-x64.zip
+          echo 'de8f9fe15cf2c2525b36406e6b488758395aae0fdb5500d5634fd0b2dbba33c0  Nivra-1.0-Windows-x64.zip' | sha256sum -c -
+          unzip -p Nivra-1.0-Windows-x64.zip Nivra/Nivra.exe > Nivra.exe
+          echo '55f442f6a23d013e866df06674a6b8a0bf7428a3f927f7b6425b512685275c03  Nivra.exe' | sha256sum -c -
+      - name: Attach client and check public asset
+        run: |
+          gh release upload v1.0 Nivra.exe
+          gh release download v1.0 -p Nivra.exe -D published
+          cmp Nivra.exe published/Nivra.exe
+          gh release view v1.0 --json body -q .body > original.md
+          echo '**[Скачать Nivra.exe](https://github.com/woin201/Nivra-Client/releases/download/v1.0/Nivra.exe)** · [ZIP с ядром](https://github.com/woin201/Nivra-Client/releases/download/v1.0/Nivra-1.0-Windows-x64.zip)' > notes.md
+          echo >> notes.md
+          echo 'Для подключения рядом с Nivra.exe нужен mihomo.exe из этой же версии. При первой установке скачайте ZIP и распакуйте его целиком.' >> notes.md
+          echo >> notes.md
+          cat original.md >> notes.md
+          gh release edit v1.0 --notes-file notes.md

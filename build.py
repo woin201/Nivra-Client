@@ -6,7 +6,7 @@ from pathlib import Path
 import re
 import subprocess
 import urllib.request
-from zipfile import ZipFile, ZipInfo, ZIP_DEFLATED
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parent
 os.chdir(ROOT)
@@ -42,19 +42,5 @@ env=dict(os.environ,GOOS="windows",GOARCH="amd64",CGO_ENABLED="0")
 subprocess.run(["go","build","-buildvcs=false","-trimpath","-ldflags=-s -w -H windowsgui","-o","dist/Nivra.exe","."], env=env,check=True)
 app=(target/"Nivra.exe").read_bytes()
 sums=f"{digest(app)}  Nivra.exe\n{digest(core)}  mihomo.exe\n"
-package = target / f"Nivra-{version}-Windows-x64.zip"
-files = {"Nivra.exe":app, "mihomo.exe":core, "README-RU.txt":Path("docs/README-RU.txt").read_bytes(),
-"SHA256.txt":sums.encode(), "source/mihomo-source-v1.19.35.zip":src, "TESTS.txt":Path("docs/TESTS.txt").read_bytes()}
-for path in Path("licenses").glob("*.txt"):
-    files[path.as_posix()]=path.read_bytes()
-for pattern in ("*.go", "go.mod", "go.sum", "*.ico", "*.syso", "*.manifest", "winres.json", "mark.png"):
-    for path in ROOT.glob(pattern):
-        files["source/"+path.name]=path.read_bytes()
-with ZipFile(package,"w") as z:
-    for name in sorted(files):
-        info=ZipInfo("Nivra/"+name,(2026,1,1,0,0,0))
-        info.create_system=3
-        info.external_attr=0o100644<<16
-        z.writestr(info,files[name],compress_type=ZIP_DEFLATED,compresslevel=7)
-(target/"SHA256SUMS.txt").write_bytes((digest(package.read_bytes())+"  "+package.name+"\n"+sums).encode())
-print((target/"SHA256SUMS.txt").read_text())
+(target/"SHA256SUMS.txt").write_bytes(sums.encode())
+print(sums)

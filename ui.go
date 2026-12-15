@@ -243,7 +243,7 @@ func draw(p *Profile, running, active bool, elapsed time.Duration, mem, down, up
 		if updates.pending {
 			s = "Загрузка…"
 		} else if updates.path != "" {
-			s = "ZIP загружен"
+			s = "EXE загружен"
 		}
 		button(s, 14, 421, 184, 45, 34, true)
 	}

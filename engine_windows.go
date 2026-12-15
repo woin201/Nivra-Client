@@ -3,13 +3,10 @@ package main
 import (
 	"bytes"
 	"context"
-	"crypto/sha256"
 	"encoding/json"
 	"errors"
-	"fmt"
 	w "github.com/lxn/win"
 	"golang.org/x/sys/windows"
-	"io"
 	"net"
 	"os"
 	"os/exec"
@@ -109,19 +106,9 @@ type validation struct {
 var checked = make(chan validation, 1)
 
 func command(ctx context.Context, b []byte, check bool) (*exec.Cmd, error) {
-	exe, e := os.Executable()
+	core, e := prepareCore(dir)
 	if e != nil {
-		return nil, errors.New("Не удалось определить путь к Nivra")
-	}
-	core := filepath.Join(filepath.Dir(exe), "mihomo.exe")
-	f, e := os.Open(core)
-	if e != nil {
-		return nil, errors.New("Нет mihomo.exe рядом с Nivra.exe")
-	}
-	defer f.Close()
-	h := sha256.New()
-	if _, e = io.Copy(h, f); e != nil || fmt.Sprintf("%x", h.Sum(nil)) != "c9fd94ddd922bbf0151d046f3b3db4f4be02da9f8bfc32cf288acde0cd507f27" {
-		return nil, errors.New("Не совпала контрольная сумма mihomo.exe")
+		return nil, errors.New("Не удалось подготовить встроенное ядро Mihomo")
 	}
 	args := []string{"-d", dir, "-f", "-"}
 	if check {

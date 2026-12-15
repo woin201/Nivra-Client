@@ -1,8 +1,8 @@
 package main
 
 import (
-	"archive/zip"
 	"crypto/sha256"
+	"debug/pe"
 	"encoding/hex"
 	"encoding/json"
 	"errors"
@@ -56,7 +56,7 @@ type upgrade struct {
 	File fileAsset
 }
 
-var noPackage = errors.New("У релиза нет проверяемого архива Windows x64.")
+var noPackage = errors.New("У релиза нет проверяемого файла Nivra.exe.")
 
 func selectUpgrade(r githubRelease) (upgrade, error) {
 	if r.Draft || r.Prerelease {
@@ -68,7 +68,7 @@ func selectUpgrade(r githubRelease) (upgrade, error) {
 	if !newer(r.Tag, version) {
 		return upgrade{}, nil
 	}
-	name := "Nivra-" + strings.TrimPrefix(r.Tag, "v") + "-Windows-x64.zip"
+	name := "Nivra.exe"
 	for _, f := range r.Assets {
 		if f.Name != name || f.URL != releasesURL+"/download/"+r.Tag+"/"+name || f.Size <= 0 || f.Size > maxPackage {
 			continue
@@ -150,7 +150,7 @@ func saveRelease(client *http.Client, root string, u upgrade) (string, error) {
 	if e != nil || verified.Tag == "" {
 		return "", noPackage
 	}
-	folder := filepath.Join(root, "Updates")
+	folder := filepath.Join(root, "Updates", u.Tag)
 	if os.MkdirAll(folder, 0700) != nil {
 		return "", errors.New("Не удалось создать папку обновлений.")
 	}
@@ -179,21 +179,13 @@ func saveRelease(client *http.Client, root string, u upgrade) (string, error) {
 	if n != u.File.Size || !strings.EqualFold(fmt.Sprintf("sha256:%x", h.Sum(nil)), u.File.Digest) {
 		return "", errors.New("Размер или SHA-256 не совпадает. Загрузка отменена.")
 	}
-	z, e := zip.OpenReader(path)
+	binary, e := pe.Open(path)
 	if e != nil {
-		return "", errors.New("Повреждённый архив обновления.")
+		return "", errors.New("Повреждённый файл обновления.")
 	}
-	exe, core := false, false
-	for _, f := range z.File {
-		switch f.Name {
-		case "Nivra/Nivra.exe":
-			exe = true
-		case "Nivra/mihomo.exe":
-			core = true
-		}
-	}
-	z.Close()
-	if !exe || !core {
+	_, is64 := binary.OptionalHeader.(*pe.OptionalHeader64)
+	binary.Close()
+	if !is64 || binary.Machine != pe.IMAGE_FILE_MACHINE_AMD64 || binary.Characteristics&pe.IMAGE_FILE_DLL != 0 {
 		return "", noPackage
 	}
 	if os.Rename(path, target) != nil {
@@ -209,7 +201,7 @@ type updateState struct {
 }
 
 var updates updateState
-var updateModes = []string{"Уведомлять", "Загружать ZIP", "Выкл."}
+var updateModes = []string{"Уведомлять", "Загружать EXE", "Выкл."}
 
 func renderUpdates(st *State) {
 	box(246, 151, 660, 150, 23, 29)
@@ -228,8 +220,8 @@ func renderUpdates(st *State) {
 	label(msg, 266, 271, -15, accent, 615, 0)
 	label("Когда выходит новая версия", 247, 344, -17, bright, 650, 0)
 	segment(246, 365, 660, 49, 47, 16, st.UpdateMode, updateModes)
-	label("Архив скачивается с GitHub и проверяется по SHA-256.", 247, 456, 15, 211, 655, 0)
-	label("Для установки закройте Nivra и распакуйте ZIP в новую папку.", 247, 484, 15, dim, 655, 0)
+	label("Nivra.exe скачивается с GitHub и проверяется по SHA-256.", 247, 456, 15, 211, 655, 0)
+	label("Закройте Nivra и замените старый EXE скачанным файлом.", 247, 484, 15, dim, 655, 0)
 	button("Релизы на GitHub", 246, 530, 215, 48, 19, false)
 	if !updates.pending && updates.available.Tag != "" {
 		s := "Скачать " + updates.available.Tag

@@ -26,7 +26,7 @@ func requestUpdate(download bool) {
 		var e error
 		if download {
 			r.path, e = saveRelease(updateClient(true), dir, u)
-			r.message = "Архив " + u.Tag + " загружен. SHA-256 совпадает."
+			r.message = "Файл " + u.Tag + " загружен. SHA-256 совпадает."
 		} else {
 			r.available, e = checkLatest(updateClient(false))
 			if r.available.Tag != "" {

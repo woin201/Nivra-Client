@@ -1,9 +1,10 @@
 package main
 
 import (
-	"archive/zip"
 	"bytes"
 	"crypto/sha256"
+	"debug/pe"
+	"encoding/binary"
 	"encoding/json"
 	"fmt"
 	"io"
@@ -37,18 +38,13 @@ func TestReleaseVersions(t *testing.T) {
 }
 func TestUpdateDownload(t *testing.T) {
 	var b bytes.Buffer
-	z := zip.NewWriter(&b)
-	for _, s := range []string{"Nivra/Nivra.exe", "Nivra/mihomo.exe"} {
-		f, e := z.Create(s)
-		if e != nil {
-			t.Fatal(e)
-		}
-		fmt.Fprint(f, "fixture")
-	}
-	if e := z.Close(); e != nil {
-		t.Fatal(e)
-	}
-	f := fileAsset{Name: "Nivra-1.1-Windows-x64.zip", Size: int64(b.Len()), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(b.Bytes()))}
+	b.WriteString("MZ")
+	b.Write(make([]byte, 58))
+	binary.Write(&b, binary.LittleEndian, uint32(64))
+	b.WriteString("PE\x00\x00")
+	binary.Write(&b, binary.LittleEndian, pe.FileHeader{Machine: pe.IMAGE_FILE_MACHINE_AMD64, SizeOfOptionalHeader: 240, Characteristics: pe.IMAGE_FILE_EXECUTABLE_IMAGE})
+	binary.Write(&b, binary.LittleEndian, pe.OptionalHeader64{Magic: 0x20b, NumberOfRvaAndSizes: 16})
+	f := fileAsset{Name: "Nivra.exe", Size: int64(b.Len()), Digest: fmt.Sprintf("sha256:%x", sha256.Sum256(b.Bytes()))}
 	f.URL = releasesURL + "/download/v1.1/" + f.Name
 	r := githubRelease{Tag: "v1.1", Assets: []fileAsset{f}}
 	bad := false
@@ -81,7 +77,7 @@ func TestUpdateDownload(t *testing.T) {
 		t.Fatal(e)
 	}
 	if _, e = saveRelease(c, folder, u); e == nil {
-		t.Fatal("corrupt ZIP accepted")
+		t.Fatal("corrupt EXE accepted")
 	}
 	if _, e = os.Stat(p); !os.IsNotExist(e) {
 		t.Fatal("invalid download retained")

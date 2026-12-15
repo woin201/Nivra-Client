@@ -1,26 +1,29 @@
 # Nivra 1.0 · Windows x64
 
-Первый стабильный выпуск Nivra. В архиве клиент, ядро Mihomo 1.19.35, исходный код и инструкция. Распакуйте архив целиком и запустите Nivra.exe. Для подключения потребуется ваша подписка.
+**[Скачать Nivra.exe для Windows x64](https://github.com/woin201/Nivra-Client/releases/download/v1.0/Nivra.exe)**
+
+Скачайте один файл, запустите его и добавьте свою подписку. При первой проверке профиля или подключении Nivra сама извлечёт встроенное ядро Mihomo 1.19.35 в `%LOCALAPPDATA%\Nivra\Core\1.19.35`. Отдельная загрузка ядра не нужна.
+
+Если вы установили прежнюю сборку 1.0 или бета-версию, закройте её и один раз замените Nivra.exe вручную. Сохранённые профили остаются в папке пользователя.
 
 - Выбор сервера отдельно для каждого профиля и проверка конфигурации перед подключением.
 - Глобальный режим и правила маршрутизации, графики трафика и горячие клавиши.
 - Анимированные фоны, Liquid Glass и настройка двух цветов.
-- Уведомления о новых версиях и фоновая загрузка ZIP с проверкой SHA-256. Для перехода с бета-версии скачайте этот архив вручную.
+- Уведомления о новых версиях и фоновая загрузка EXE с проверкой SHA-256.
 
-![Nivra с демонстрационным профилем](https://raw.githubusercontent.com/woin201/Nivra-Client/v1.0/docs/connection.png)
+![Nivra с демонстрационным профилем](https://raw.githubusercontent.com/woin201/Nivra-Client/main/docs/connection.png)
 
 ## Проверка файлов
 
 | Файл | VirusTotal |
 |---|---|
-| Nivra-1.0-Windows-x64.zip | [Проверить архив](https://www.virustotal.com/gui/file/de8f9fe15cf2c2525b36406e6b488758395aae0fdb5500d5634fd0b2dbba33c0) |
-| Nivra.exe | [Проверить клиент](https://www.virustotal.com/gui/file/55f442f6a23d013e866df06674a6b8a0bf7428a3f927f7b6425b512685275c03) |
+| Nivra.exe | [Проверить клиент](https://www.virustotal.com/gui/file/da60540fc0035708564b3e443c5a5d52d91a0f9d2473a1f9d2c0548b23998ba5) |
 | mihomo.exe | [Проверить ядро](https://www.virustotal.com/gui/file/c9fd94ddd922bbf0151d046f3b3db4f4be02da9f8bfc32cf288acde0cd507f27) |
 
-Ссылки ищут отчёты по SHA-256. Если файл ещё не анализировали, отчёта может не быть. Сборка без цифровой подписи. [Контрольные суммы](https://github.com/woin201/Nivra-Client/releases/download/v1.0/SHA256SUMS.txt) можно сверить в PowerShell.
+Ссылки ищут отчёты по SHA-256. Если файл ещё не анализировали, отчёта может не быть. Сборка без цифровой подписи. [Контрольные суммы](https://github.com/woin201/Nivra-Client/blob/main/SHA256SUMS.txt) можно сверить в PowerShell.
 
 ```powershell
-Get-FileHash .\Nivra-1.0-Windows-x64.zip -Algorithm SHA256
+Get-FileHash .\Nivra.exe -Algorithm SHA256
 ```
 
 Сборка не прошла проверку на физическом ПК с Windows. Не включайте туннель без доверенного профиля. При обрыве соединения автоматической блокировки трафика нет.

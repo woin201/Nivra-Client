@@ -1,55 +1,59 @@
+=== RUN   TestEmbeddedCore
+--- PASS: TestEmbeddedCore (1.13s)
 === RUN   TestGallery
---- PASS: TestGallery (0.44s)
+--- PASS: TestGallery (0.41s)
 === RUN   TestExpandedFormats
-=== RUN   TestExpandedFormats/hy2
-=== RUN   TestExpandedFormats/tuic
-=== RUN   TestExpandedFormats/vlessGRPC
-=== RUN   TestExpandedFormats/vlessXHTTP
 === RUN   TestExpandedFormats/jsonList
 === RUN   TestExpandedFormats/ss
 === RUN   TestExpandedFormats/legacySS
 === RUN   TestExpandedFormats/vmess
+=== RUN   TestExpandedFormats/tuic
 === RUN   TestExpandedFormats/yamlBOM
 === RUN   TestExpandedFormats/vlessReality
 === RUN   TestExpandedFormats/yamlBase64
---- PASS: TestExpandedFormats (0.13s)
-    --- PASS: TestExpandedFormats/hy2 (0.02s)
-    --- PASS: TestExpandedFormats/tuic (0.02s)
-    --- PASS: TestExpandedFormats/vlessGRPC (0.01s)
-    --- PASS: TestExpandedFormats/vlessXHTTP (0.02s)
-    --- PASS: TestExpandedFormats/jsonList (0.01s)
+=== RUN   TestExpandedFormats/hy2
+=== RUN   TestExpandedFormats/vlessGRPC
+=== RUN   TestExpandedFormats/vlessXHTTP
+--- PASS: TestExpandedFormats (0.15s)
+    --- PASS: TestExpandedFormats/jsonList (0.02s)
     --- PASS: TestExpandedFormats/ss (0.01s)
     --- PASS: TestExpandedFormats/legacySS (0.01s)
     --- PASS: TestExpandedFormats/vmess (0.01s)
+    --- PASS: TestExpandedFormats/tuic (0.03s)
     --- PASS: TestExpandedFormats/yamlBOM (0.01s)
-    --- PASS: TestExpandedFormats/vlessReality (0.01s)
+    --- PASS: TestExpandedFormats/vlessReality (0.02s)
     --- PASS: TestExpandedFormats/yamlBase64 (0.01s)
+    --- PASS: TestExpandedFormats/hy2 (0.02s)
+    --- PASS: TestExpandedFormats/vlessGRPC (0.01s)
+    --- PASS: TestExpandedFormats/vlessXHTTP (0.01s)
 === RUN   TestLocalSubscription
 --- PASS: TestLocalSubscription (0.00s)
 === RUN   TestLocalTransfer
 === RUN   TestLocalTransfer/vless
 === RUN   TestLocalTransfer/ss
---- PASS: TestLocalTransfer (0.73s)
-    --- PASS: TestLocalTransfer/vless (0.36s)
+--- PASS: TestLocalTransfer (0.78s)
+    --- PASS: TestLocalTransfer/vless (0.41s)
     --- PASS: TestLocalTransfer/ss (0.36s)
 === RUN   TestRejectedProfile
 --- PASS: TestRejectedProfile (0.01s)
 === RUN   TestMotion
 --- PASS: TestMotion (0.05s)
 === RUN   TestChartClipping
---- PASS: TestChartClipping (0.01s)
+--- PASS: TestChartClipping (0.00s)
 === RUN   TestProfiles
---- PASS: TestProfiles (0.10s)
+--- PASS: TestProfiles (0.07s)
 === RUN   TestInvalid
 --- PASS: TestInvalid (0.00s)
 === RUN   TestRoundtrip
 --- PASS: TestRoundtrip (0.00s)
 === RUN   TestModes
---- PASS: TestModes (0.07s)
+--- PASS: TestModes (0.05s)
 === RUN   TestUI
---- PASS: TestUI (0.15s)
+    ui_test.go:16: 
+--- SKIP: TestUI (0.00s)
 === RUN   TestThemes
---- PASS: TestThemes (0.87s)
+    ui_test.go:52: 
+--- SKIP: TestThemes (0.00s)
 === RUN   TestUpgrade
 --- PASS: TestUpgrade (0.00s)
 === RUN   TestReleaseVersions
@@ -57,4 +61,4 @@
 === RUN   TestUpdateDownload
 --- PASS: TestUpdateDownload (0.00s)
 PASS
-ok  	nivra	2.554s
+ok  	nivra	2.670s

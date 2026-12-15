@@ -1,0 +1,28 @@
+name: Publish Nivra 1.0
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/release.yml']
+permissions:
+  contents: write
+jobs:
+  publish:
+    if: github.repository == 'woin201/Nivra-Client' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.24.4'
+      - name: Test and build Windows x64
+        run: |
+          go test -buildvcs=false ./...
+          GOOS=windows go vet -buildvcs=false ./...
+          /usr/bin/python3 build.py
+          diff -u SHA256SUMS.txt dist/SHA256SUMS.txt
+      - name: Publish verified release files
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create v1.0 dist/Nivra-1.0-Windows-x64.zip SHA256SUMS.txt --target "$GITHUB_SHA" --title "Nivra 1.0 · Windows x64" --notes-file RELEASE.md --latest

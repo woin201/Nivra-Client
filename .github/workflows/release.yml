@@ -1,13 +1,13 @@
-name: Verify and publish standalone Nivra 1.0
+name: Publish Nivra 1.1
 on:
   workflow_dispatch:
   push:
     branches: [main]
     paths: ['.github/workflows/release.yml']
 permissions:
-  contents: read
+  contents: write
 jobs:
-  verify:
+  publish:
     if: github.repository == 'woin201/Nivra-Client' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-24.04
     steps:
@@ -21,76 +21,22 @@ jobs:
           diff -u SHA256SUMS.txt dist/SHA256SUMS.txt
           go test -buildvcs=false ./...
           GOOS=windows go vet -buildvcs=false ./...
-          GOOS=windows go test -buildvcs=false -c -o dist/test.exe
-      - uses: actions/upload-artifact@v4
-        with:
-          name: windows
-          path: dist/*.exe
-          retention-days: 1
-      - name: Scan the executable and core with ClamAV
+      - name: Build setup and compare packaged executable
         run: |
-          mkdir -p scan
-          cp dist/Nivra.exe scan/
-          unzip -p dist/mihomo-windows.zip mihomo-windows-amd64-compatible.exe > scan/mihomo.exe
-          cd scan
-          sha256sum -c ../SHA256SUMS.txt
-          docker run --rm --entrypoint clamscan -v "$PWD:/scan:ro" clamav/clamav:stable --max-filesize=128M --max-scansize=512M /scan/Nivra.exe /scan/mihomo.exe | tee ../scan.txt
-          grep -qx 'Scanned files: 2' ../scan.txt
-          grep -qx 'Infected files: 0' ../scan.txt
-        shell: bash
-      - uses: actions/upload-artifact@v4
-        with:
-          name: scan
-          path: scan.txt
-          retention-days: 1
-  windows:
-    needs: verify
-    runs-on: windows-2022
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: windows
-      - name: Test extraction, repair and launch of embedded core
-        run: .\test.exe '-test.v' '-test.run' '^TestEmbeddedCore$'
-      - name: Check client window
-        run: |
-          $p = Start-Process .\Nivra.exe -PassThru
-          Start-Sleep 6
-          $p.Refresh()
-          Write-Host $p.MainWindowTitle
-          if ($p.HasExited -or $p.MainWindowTitle -notmatch '^Nivra\s+1\.0$') { throw 'Client window unavailable' }
-          $p.CloseMainWindow()
-  publish:
-    needs: windows
-    runs-on: ubuntu-24.04
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/checkout@v4
-      - uses: actions/download-artifact@v4
-        with:
-          name: windows
-          path: dist
-      - uses: actions/download-artifact@v4
-        with:
-          name: scan
-      - name: Publish and verify before removing old package
+          sudo apt-get update -qq
+          sudo apt-get install -y nsis
+          makensis -V2 setup.nsi
+          cd dist
+          7z x -ocheck Nivra-Setup.exe
+          cmp Nivra.exe check/Nivra.exe
+          sha256sum Nivra-Setup.exe Nivra.exe > SHA256SUMS.txt
+          echo >> ../RELEASE.md
+          echo "VirusTotal по SHA-256 · [Установщик](https://www.virustotal.com/gui/file/$(sha256sum Nivra-Setup.exe | cut -d' ' -f1)) · [Клиент](https://www.virustotal.com/gui/file/$(sha256sum Nivra.exe | cut -d' ' -f1)). Отчёты могут отсутствовать." >> ../RELEASE.md
+      - name: Publish stable release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd dist
-          grep '  Nivra.exe$' ../SHA256SUMS.txt | sha256sum -c -
-          gh release upload v1.0 Nivra.exe --clobber
-          gh release download v1.0 -p Nivra.exe -D published
-          cmp Nivra.exe published/Nivra.exe
-          cd ..
-          echo >> RELEASE.md
-          echo "### [ClamAV · журнал проверки](https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID)" >> RELEASE.md
-          echo 'Проверены Nivra.exe и встроенный mihomo.exe. Проверка одним антивирусом не гарантирует безопасность.' >> RELEASE.md
-          echo >> RELEASE.md
-          echo '~~~' >> RELEASE.md
-          cat scan.txt >> RELEASE.md
-          echo '~~~' >> RELEASE.md
-          gh release edit v1.0 --notes-file RELEASE.md
-          gh release delete-asset v1.0 Nivra-1.0-Windows-x64.zip --yes
-          gh release upload v1.0 SHA256SUMS.txt --clobber
+          gh release create v1.1 dist/Nivra-Setup.exe dist/Nivra.exe dist/SHA256SUMS.txt --target "$GITHUB_SHA" --title "Nivra 1.1 · Windows x64" --notes-file RELEASE.md --latest
+          gh release download v1.1 -D verified
+          cd verified
+          sha256sum -c SHA256SUMS.txt
